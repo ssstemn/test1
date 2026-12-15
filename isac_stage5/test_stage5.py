@@ -5,6 +5,8 @@ import unittest
 import numpy as np
 
 from exp23a import C, DF, M, N, NR, Waveform, cn, steering
+from continuous_observations import FIELDS, IDX, features
+from exp24_25b import DEMAND, policy_outputs
 from exp25a import laws
 from finite_lp import solve
 
@@ -72,6 +74,25 @@ class SignalTests(unittest.TestCase):
 
 
 class OptimizationTests(unittest.TestCase):
+    def test_continuous_features_are_causal(self):
+        data = np.zeros((1, 6, 2, len(FIELDS)))
+        data[:, :, :, IDX["estimated_range_m"]] = 70
+        data[:, :, :, IDX["score"]] = 20
+        baseline, gated = features(data, [10, 10])
+        self.assertTrue(gated[0][0][0, 0])
+        future_changed = data.copy()
+        future_changed[:, 3:, :, :] = 10000
+        causal, new_gate = features(future_changed, [10, 10])
+        np.testing.assert_array_equal(causal[:, 0], baseline[:, 0])
+        np.testing.assert_array_equal(new_gate[0][0][:, 0], gated[0][0][:, 0])
+
+    def test_unserved_demand_always_counts_as_failure(self):
+        interference = np.full((1, 1, 2), 1e8)
+        result = policy_outputs(interference[..., None, :], interference)
+        self.assertGreater(DEMAND, 0)
+        np.testing.assert_array_equal(result[..., 0], 0)
+        np.testing.assert_array_equal(result[..., 1:4], 1)
+
     def test_randomization_and_infeasible_service(self):
         utility = np.array([[2., 3.]])
         risks = np.array([[[1., 0.]], [[0., 1.]]])

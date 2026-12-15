@@ -173,7 +173,7 @@ def states(seed, motion, frames):
         rcs = float(np.clip(rcs * np.exp(rng.normal(0, .12)), .04, 2.5))
 
 
-def track(wave, seed, motion, frames, calibration=False):
+def track(wave, seed, motion, frames, calibration=False, *, methods=METHODS, clutter_drift=0., null_every=3):
     rng = np.random.default_rng(seed + 70000)
     clutter = wave.clutter()
     # Average eight independent, previously acquired clutter-plus-noise snapshots.
@@ -186,16 +186,18 @@ def track(wave, seed, motion, frames, calibration=False):
         noise = cn(rng, clutter.shape)
         jam = ar[:, None, None] * cn(rng, (M, N)) * np.sqrt(jbs)
         base = noise + jam
-        observed = base + echo + clutter
+        phase = clutter_drift * (2 * ((seed // 2) % 2) - 1) * frame / max(1, frames - 1)
+        actual_clutter = np.complex64(np.exp(1j * phase)) * clutter
+        observed = base + echo + actual_clutter
         projected = wave.transform(observed, "projection")
         p, pa = wave.passive(projected)
         yields = []
-        for method in METHODS:
+        for method in methods:
             start = perf_counter()
             if method == "projection":
                 y = projected
             elif method == "reference":
-                y = wave.transform(base + echo - reference_error, method)
+                y = wave.transform(base + echo + (actual_clutter - clutter) - reference_error, method)
             else:
                 y = base + echo
             par, score, coefficient = wave.estimate(y, method)
@@ -204,9 +206,9 @@ def track(wave, seed, motion, frames, calibration=False):
             power, doa = wave.passive(projected, reconstructed)
             processing_ms = 1e3 * (perf_counter() - start)
             null = np.nan
-            if calibration or frame % 3 == 0:
+            if calibration or (null_every and frame % null_every == 0):
                 null_y = wave.transform(base, method) if method != "reference" else (
-                    wave.transform(base - reference_error, method))
+                    wave.transform(base + (actual_clutter - clutter) - reference_error, method))
                 _, null, _ = wave.estimate(null_y, method)
             retain = np.linalg.norm(wave.transform(raw, method)) ** 2 / np.linalg.norm(raw) ** 2
             yields.append(dict(motion=motion, seed=seed, frame=frame, method=method,

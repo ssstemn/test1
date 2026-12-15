@@ -48,3 +48,8 @@ python isac_stage5/plot_results.py
 | results/EXP25a_risk_goodput.csv、EXP25a_effects.csv | 逐策略模型及测试结果、最小风险松弛、配对增益及 oracle 差距 |
 | results/refinement/EXP25a_effects.csv | 81 分点网格的细化核验 |
 | results/stage5_waveform_and_service.pdf | 轨迹、回波保留率与可靠性预算的图，由 plot_results.py 生成 |
+
+
+## 连续轨迹与实施验证
+
+EXP24/EXP25b 的复现命令、方案选择、压力测试及独立确认结果见 [IMPLEMENTATION.md](../docs/research/IMPLEMENTATION.md)。结果分别保存在 results/ 与 results/confirmation/。原始观测 NPZ 由 continuous_observations.py 生成。
