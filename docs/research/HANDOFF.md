@@ -31,3 +31,8 @@ EXP24 与 EXP25b 已实现并独立确认。当前交付目标是 [IMPLEMENTATIO
 ## 第四轮验收更新
 
 6 dB 强传播波动验证见 [SHADOW_VALIDATION.md](SHADOW_VALIDATION.md)。如果继续提高 6 dB 服务能力，优先验证第 2、3 帧的尾部风险与候选动作。前一轮验证过的 3 dB 实施不依赖此扩展。
+
+
+## 第五轮验收更新
+
+EXP25f 已完成冷启动独立复核。使用范围与结果见 [FRAME2_VALIDATION.md](FRAME2_VALIDATION.md)。后续每轮实际研究结束，都为 idea1 生成一份可直接交给 GPT 的独立 Markdown 交接文档，包含冻结提交、已验证与未验证结论、可信结果、复现命令和下一项优先验证。

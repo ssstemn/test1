@@ -6,9 +6,10 @@ import numpy as np
 
 from exp23a import C, DF, M, N, NR, Waveform, cn, steering, track
 from continuous_observations import FIELDS, IDX, features
-from exp24_25b import DEMAND, policy_outputs
+from exp24_25b import DEMAND, POWERS, effective_gains, policy_outputs
 from exp25a import laws
 from exp25c_startup import StartupHandoff
+from exp25f_frame2 import demand_candidates
 from finite_lp import solve
 
 
@@ -92,6 +93,13 @@ class SignalTests(unittest.TestCase):
 
 
 class OptimizationTests(unittest.TestCase):
+    def test_demand_guard_tilts_power_when_equal_power_cannot_serve_both(self):
+        needed = np.array([.70, .20])
+        observation_samples = (needed*effective_gains()/(2**DEMAND-1)-1)[None, None, :]
+        choices = demand_candidates(observation_samples)[0]
+        np.testing.assert_array_equal(POWERS[choices[0]], [.5, .5])
+        self.assertTrue(np.all(POWERS[choices[1:]] >= needed-1e-12))
+
     def test_first_startup_action_needs_no_history_and_meets_requested_rate(self):
         state = StartupHandoff.__new__(StartupHandoff)
         empty = np.empty((0, 2, len(FIELDS)))

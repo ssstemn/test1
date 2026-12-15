@@ -1,5 +1,6 @@
 """EXP25e: separate stronger propagation calibration from first-frame feasibility."""
 import argparse
+from itertools import islice
 from pathlib import Path
 
 from exp25c_startup import (BUDGET, PERIODS, ShortHistoryForecaster, StartupHandoff, demand_action,
@@ -71,7 +72,7 @@ class CalibratedReceiver:
         return POWERS[p[0, 0]], r[0, 0]
 
 
-def passive_track(seed, motion, receiver=None):
+def passive_track(seed, motion, receiver=None, *, frames_observed=FRAMES):
     """Select the action before receiving a frame and keep truth out of the history."""
     history, records, powers, rates = [], [], [], []
     rng = np.random.default_rng(seed + 266019)
@@ -84,8 +85,9 @@ def passive_track(seed, motion, receiver=None):
         rates.append(rate)
         return projection_waveform(int(np.abs(P1-power[0]).argmin()))
 
-    for row in track(projection_waveform(10), seed, motion, FRAMES, methods=("passive",), null_every=0,
-                     clutter_drift=STRESS_PHASE, waveform_for_frame=waveform_for_frame):
+    frames = track(projection_waveform(10), seed, motion, FRAMES, methods=("passive",), null_every=0,
+                   clutter_drift=STRESS_PHASE, waveform_for_frame=waveform_for_frame)
+    for row in islice(frames, frames_observed):
         measurement = np.zeros((2, len(FIELDS)))
         measurement[:, PASSIVE_FIELDS] = [row["passive_power"], row["passive_doa"]]
         history.append(measurement)
@@ -93,12 +95,15 @@ def passive_track(seed, motion, receiver=None):
     return np.asarray(records), np.asarray(powers), np.asarray(rates)
 
 
-def batch(seed_base, receiver=None):
+def batch(seed_base, receiver=None, *, tracks_per_motion=TRACKS_PER_MOTION, motion_seed_stride=100,
+          frames_observed=FRAMES):
+    if not 1 <= tracks_per_motion <= motion_seed_stride or not 1 <= frames_observed <= FRAMES:
+        raise ValueError("Invalid cohort size or prefix length")
     dataset, powers, rates, seeds = [], [], [], []
     for i, motion in enumerate(MOTIONS):
-        for j in range(TRACKS_PER_MOTION):
-            seed = seed_base + 100*i+j
-            path, p, r = passive_track(seed, motion, receiver)
+        for j in range(tracks_per_motion):
+            seed = seed_base + motion_seed_stride*i+j
+            path, p, r = passive_track(seed, motion, receiver, frames_observed=frames_observed)
             dataset.append(path)
             powers.append(p)
             rates.append(r)
