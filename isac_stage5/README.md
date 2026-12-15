@@ -53,3 +53,8 @@ python isac_stage5/plot_results.py
 ## 连续轨迹与实施验证
 
 EXP24/EXP25b 的复现命令、方案选择、压力测试及独立确认结果见 [IMPLEMENTATION.md](../docs/research/IMPLEMENTATION.md)。结果分别保存在 results/ 与 results/confirmation/。原始观测 NPZ 由 continuous_observations.py 生成。
+
+
+## 冷启动与闭环
+
+EXP25c 与 EXP25d 的当前实施规则、复现步骤和结果见 [STARTUP_VALIDATION.md](../docs/research/STARTUP_VALIDATION.md)。逐阶段结果在 results/startup/。

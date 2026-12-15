@@ -14,7 +14,7 @@ FIELDS = ("x_m", "y_m", "range_m", "angle_deg", "radial_mps", "jammer_jnr",
           "score", "null_score")
 IDX = {name: i for i, name in enumerate(FIELDS)}
 FRAMES = 16
-SEEDS = {"train": 241000, "cal": 242000, "test": 243000, "confirmation": 246000}
+SEEDS = {"train": 241000, "cal": 242000, "test": 243000, "confirmation": 246000, "startup": 251000}
 COUNTS = {"train": 36, "cal": 20, "test": 32}
 STRESS_PHASE = .35
 STRESS_SHADOW_DB = 3.
@@ -49,15 +49,15 @@ def generate(path, smoke=False):
     np.savez_compressed(path, **sets)
 
 
-def generate_confirmation(path):
+def generate_paired_test(path, group, count):
     wave = Waveform("per_tone_qpsk")
-    nominal, seeds = capture(wave, "confirmation", COUNTS["test"])
-    drifted, paired = capture(wave, "confirmation", COUNTS["test"], STRESS_PHASE)
+    nominal, seeds = capture(wave, group, count)
+    drifted, paired = capture(wave, group, count, STRESS_PHASE)
     np.testing.assert_array_equal(seeds, paired)
     np.testing.assert_allclose(nominal[..., :6], drifted[..., :6])
     path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path, test=nominal, test_drift=drifted, test_seeds=seeds)
-    print("confirmation", len(seeds), "trajectories", flush=True)
+    print(group, len(seeds), "trajectories", flush=True)
 
 
 def interference(data, seeds, shadow_db):
@@ -105,11 +105,16 @@ def features(data, thresholds):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=Path(__file__).parent/"results"/"continuous_observations.npz")
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--confirm", action="store_true")
+    splits = parser.add_mutually_exclusive_group()
+    splits.add_argument("--confirm", action="store_true")
+    splits.add_argument("--startup", action="store_true")
     args = parser.parse_args()
+    results = Path(__file__).parent/"results"
     if args.confirm:
-        generate_confirmation(args.out)
+        generate_paired_test(args.out or results/"confirmation_observations.npz", "confirmation", COUNTS["test"])
+    elif args.startup:
+        generate_paired_test(args.out or results/"startup_observations.npz", "startup", 64)
     else:
-        generate(args.out, args.smoke)
+        generate(args.out or results/"continuous_observations.npz", args.smoke)

@@ -8,6 +8,7 @@ from exp23a import C, DF, M, N, NR, Waveform, cn, steering
 from continuous_observations import FIELDS, IDX, features
 from exp24_25b import DEMAND, policy_outputs
 from exp25a import laws
+from exp25c_startup import StartupHandoff
 from finite_lp import solve
 
 
@@ -35,6 +36,13 @@ def enumerate_lp(utility, risk, budget):
 
 
 class SignalTests(unittest.TestCase):
+    def test_projection_dof_tracks_the_number_of_transmitted_streams(self):
+        for power, rank in (([1., 0.], 1), ([.35, .65], 2), ([0., 1.], 1)):
+            wave = Waveform("per_tone_qpsk", power)
+            self.assertEqual(wave.df, M*(N-rank))
+            static = wave.template(78., 8., 0.)
+            self.assertLess(np.linalg.norm(wave.transform(static, "projection")), 1e-5*np.linalg.norm(static))
+
     def test_zero_doppler_and_compressed_projection(self):
         for name in ("repeated_training", "per_tone_qpsk"):
             wave = Waveform(name)
@@ -74,6 +82,13 @@ class SignalTests(unittest.TestCase):
 
 
 class OptimizationTests(unittest.TestCase):
+    def test_first_startup_action_needs_no_history_and_meets_requested_rate(self):
+        state = StartupHandoff.__new__(StartupHandoff)
+        empty = np.empty((0, 2, len(FIELDS)))
+        power, rate = state.select(empty, None, use_short_history=True)
+        np.testing.assert_array_equal(power, [.5, .5])
+        np.testing.assert_array_equal(rate, [DEMAND, DEMAND])
+
     def test_continuous_features_are_causal(self):
         data = np.zeros((1, 6, 2, len(FIELDS)))
         data[:, :, :, IDX["estimated_range_m"]] = 70

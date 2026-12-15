@@ -44,7 +44,7 @@ def position(distance, deg):
 
 
 class Waveform:
-    def __init__(self, name):
+    def __init__(self, name, power=None):
         rng = np.random.default_rng(20261215)
         user_angles = np.array([geometry(p)[1] for p in UE])
         h = steering(user_angles, NT).conj()
@@ -60,11 +60,20 @@ class Waveform:
             symbols = (bits[0] + 1j * bits[1]) / np.sqrt(2)
         else:
             raise ValueError(name)
-        self.x = (v @ symbols / np.sqrt(2)).astype("complex64")
+        if power is None:
+            self.x = (v @ symbols / np.sqrt(2)).astype("complex64")
+            rank = 2
+        else:
+            power = np.asarray(power)
+            if power.shape != (2,) or np.any(power < 0) or not np.isclose(power.sum(), 1):
+                raise ValueError("Expected a normalized two-stream power split")
+            self.x = (v @ (symbols * np.sqrt(power)[:, None])).astype("complex64")
+            rank = np.count_nonzero(power)
         assert abs(np.mean(np.sum(abs(self.x) ** 2, axis=1)) - 1) < .02
         _, sv, vh = np.linalg.svd(self.x, full_matrices=False)
-        assert np.all(np.sum(sv > 1e-5, axis=1) == 2)
-        self.q = vh[:, :2].conj().swapaxes(-1, -2)
+        assert np.all(np.sum(sv > 1e-5, axis=1) == rank)
+        self.q = vh[:, :rank].conj().swapaxes(-1, -2)
+        self.df = M * (N-rank)
         self.receive = (steering(ANGLES, NR) / np.sqrt(NR)).astype("complex64")
         self.transmit_grid = np.einsum("at,mtn->amn", steering(ANGLES, NT).conj(), self.x)
         self.delay_grid = np.exp(-4j * np.pi * RANGES[:, None] * F / C).astype("complex64")
@@ -141,7 +150,7 @@ class Waveform:
     def passive(self, projected, echo=None):
         data = projected if echo is None else projected - self.transform(echo, "projection")
         beams = np.einsum("ar,rmn->amn", self.receive.conj(), data, optimize=True)
-        power = np.einsum("amn,amn->a", beams.conj(), beams).real / DF
+        power = np.einsum("amn,amn->a", beams.conj(), beams).real / self.df
         best = int(power.argmax())
         return float((power[best] - 1) / NR), float(ANGLES[best])
 
@@ -173,12 +182,18 @@ def states(seed, motion, frames):
         rcs = float(np.clip(rcs * np.exp(rng.normal(0, .12)), .04, 2.5))
 
 
-def track(wave, seed, motion, frames, calibration=False, *, methods=METHODS, clutter_drift=0., null_every=3):
+def track(wave, seed, motion, frames, calibration=False, *, methods=METHODS, clutter_drift=0., null_every=3,
+          waveform_for_frame=None):
+    if waveform_for_frame is not None and tuple(methods) != ("projection",):
+        raise ValueError("Varying illumination requires the reference-free projection receiver")
     rng = np.random.default_rng(seed + 70000)
     clutter = wave.clutter()
     # Average eight independent, previously acquired clutter-plus-noise snapshots.
     reference_error = wave.row_component(cn(rng, clutter.shape)) / np.sqrt(REFERENCES)
     for frame, (pos, r, a, v, jbs, rcs) in enumerate(states(seed, motion, frames)):
+        if waveform_for_frame is not None:
+            wave = waveform_for_frame(frame)
+            clutter = wave.clutter()
         ar = steering(a, NR).astype("complex64")
         raw = wave.template(r, a, v)
         amp = np.sqrt(PT * LAM ** 2 * rcs / ((4 * np.pi) ** 3 * r ** 4 * NOISE))
