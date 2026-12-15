@@ -1,0 +1,3 @@
+# Stage 1: abstract hypothesis tests
+
+Run `python -m pip install -r requirements.txt` then `python run.py`. Outputs CSV and PNG files in results/. Two-user normalized fixed-ZF model with finite-state Bayesian expectations. H1 compares common and differential equal-MSE errors. H2 compares binary observations of common/differential latent states. H3 varies temporal correlation. H4 compares myopic, fixed, grid-optimal and covariance-proxy sensing policies. The measurement efficiencies are assumed, not calibrated. Stage 2 extends this to geometry and demonstrates failure of the original proxy under large uncertainty and boundary power allocations.
