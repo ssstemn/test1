@@ -1,0 +1,13 @@
+waveform,motion,metric,paired_tracks,reference_minus_projection,bootstrap_low,bootstrap_high
+per_tone_qpsk,low_radial,echo_detection,10,0.55,0.2833333333333333,0.8166666666666667
+per_tone_qpsk,low_radial,valid_estimate,10,0.5833333333333333,0.31666666666666665,0.8333333333333334
+per_tone_qpsk,moving,echo_detection,10,0.16666666666666666,0.025,0.34166666666666673
+per_tone_qpsk,moving,valid_estimate,10,0.18333333333333332,0.06666666666666667,0.325
+per_tone_qpsk,turning,echo_detection,10,0.15000000000000002,0.058333333333333334,0.25
+per_tone_qpsk,turning,valid_estimate,10,0.24166666666666664,0.09166666666666666,0.4252083333333304
+repeated_training,low_radial,echo_detection,10,0.575,0.3416666666666666,0.7916666666666667
+repeated_training,low_radial,valid_estimate,10,0.5583333333333333,0.275,0.8166666666666668
+repeated_training,moving,echo_detection,10,0.10833333333333332,0.016666666666666666,0.2166666666666667
+repeated_training,moving,valid_estimate,10,0.15833333333333333,0.075,0.2416666666666667
+repeated_training,turning,echo_detection,10,0.16666666666666669,0.075,0.2666666666666667
+repeated_training,turning,valid_estimate,10,0.25,0.13333333333333333,0.4083333333333333

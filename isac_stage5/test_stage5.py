@@ -1,0 +1,113 @@
+"""Regression and independent small-instance checks for Stage 5."""
+from itertools import combinations, product
+import unittest
+
+import numpy as np
+
+from exp23a import C, DF, M, N, NR, Waveform, cn, steering
+from exp25a import laws
+from finite_lp import solve
+
+
+def enumerate_lp(utility, risk, budget):
+    """Enumerate vertices of the convex hull of deterministic maps (tiny tests)."""
+    n_observations, n_actions = utility.shape
+    features = []
+    for actions in product(range(n_actions), repeat=n_observations):
+        ind = (np.arange(n_observations), np.array(actions))
+        features.append([1, risk[0][ind].sum(), risk[1][ind].sum(), utility[ind].sum()])
+    values = np.array(features).T
+    best = -np.inf
+    for support_size in range(1, 4):
+        for support in combinations(range(values.shape[1]), support_size):
+            subset = values[:, support]
+            for active in combinations((1, 2), support_size-1):
+                ix = [0, *active]
+                try:
+                    weights = np.linalg.solve(subset[ix], np.r_[1., budget][ix])
+                except np.linalg.LinAlgError:
+                    continue
+                if weights.min() >= -1e-10 and np.all(subset[1:3] @ weights <= budget + 1e-10):
+                    best = max(best, float(subset[3] @ weights))
+    return best
+
+
+class SignalTests(unittest.TestCase):
+    def test_zero_doppler_and_compressed_projection(self):
+        for name in ("repeated_training", "per_tone_qpsk"):
+            wave = Waveform(name)
+            static = wave.template(78.4, 7.1, 0.)
+            self.assertLess(np.linalg.norm(wave.transform(static, "projection")) / np.linalg.norm(static), 1e-6)
+            self.assertLess(np.linalg.norm(wave.transform(wave.clutter(), "projection")), 1e-5)
+            data = cn(np.random.default_rng(731), (NR, M, N))
+            u = np.linalg.svd(wave.q.conj().swapaxes(-1, -2), full_matrices=True)[2]
+            u = u[:, 2:].conj().swapaxes(-1, -2)
+            coords = np.einsum("rmn,mnk->rmk", data, u)
+            back = np.einsum("rmk,mnk->rmn", coords, u.conj())
+            self.assertEqual(coords.shape[1] * coords.shape[2], DF)
+            np.testing.assert_allclose(back, wave.transform(data, "projection"), atol=4e-6)
+            moving = wave.template(78.4, 7.1, 7.)
+            self.assertGreater(np.linalg.norm(wave.transform(moving, "projection")) / np.linalg.norm(moving), .5)
+
+    def test_known_noiseless_off_grid_and_same_direction_power(self):
+        wave = Waveform("per_tone_qpsk")
+        truth = np.array([78.4, 7.1, 7.2])
+        amplitude = .5 * np.exp(.8j)
+        raw = amplitude * steering(truth[1], NR)[:, None, None] * wave.template(*truth)
+        np.testing.assert_allclose(
+            wave.template(truth[0], truth[1], truth[2]),
+            wave.template(truth[0]+ C/(2*1.23e6), truth[1], truth[2]) * -1,
+            atol=1e-4)
+        for mode in ("projection", "reference", "oracle"):
+            estimate, _, coef = wave.estimate(wave.transform(raw, mode), mode)
+            np.testing.assert_array_less(abs(estimate-truth), [.25, .25, .4])
+            self.assertLess(abs(coef-amplitude*np.sqrt(NR)), .15)
+        rng = np.random.default_rng(385)
+        noise = cn(rng, raw.shape)
+        jam = steering(truth[1], NR)[:, None, None] * cn(rng, (M, N)) * np.sqrt(2.)
+        projected = wave.transform(noise+jam+4*raw+wave.clutter(), "projection")
+        power, doa = wave.passive(projected, 4*raw)
+        self.assertAlmostEqual(power, 2., delta=.25)
+        self.assertAlmostEqual(doa, truth[1], delta=2.)
+
+
+class OptimizationTests(unittest.TestCase):
+    def test_randomization_and_infeasible_service(self):
+        utility = np.array([[2., 3.]])
+        risks = np.array([[[1., 0.]], [[0., 1.]]])
+        fit = solve(utility, risks, [.5, .5])
+        self.assertEqual(fit.slack, 0.)
+        np.testing.assert_allclose(sorted(fit.weights), [.5, .5])
+        self.assertAlmostEqual(sum(w * utility[0, act[0]] for w, act in zip(fit.weights, fit.maps)), 2.5)
+        self.assertAlmostEqual(solve(utility, risks, [.2, .3]).slack, .25)
+
+    def test_random_instances_against_enumeration(self):
+        rng = np.random.default_rng(25841)
+        for _ in range(12):
+            utility = rng.uniform(0, 1, (2, 3))
+            risk = rng.uniform(0, .5, (2, 2, 3))
+            budget = rng.uniform(.3, .65, 2)
+            expected = enumerate_lp(utility, risk, budget)
+            fit = solve(utility, risk, budget)
+            if np.isfinite(expected):
+                self.assertLess(fit.slack, 1e-8)
+                actual = sum(w * utility[np.arange(2), act].sum()
+                             for w, act in zip(fit.weights, fit.maps))
+                self.assertAlmostEqual(actual, expected, places=8)
+            else:
+                self.assertGreater(fit.slack, 1e-8)
+                self.assertTrue(np.isfinite(enumerate_lp(utility, risk, budget+fit.slack+1e-7)))
+                self.assertFalse(np.isfinite(enumerate_lp(utility, risk, budget+fit.slack-1e-7)))
+
+    def test_laws_with_independent_future(self):
+        samples = np.array([[[0, 0], [1, 17]], [[2, 18], [3, 35]]])
+        prior = np.full(2, .5)
+        transition = np.full((2, 2), .5)
+        result = laws(samples, samples, prior, transition)
+        for method, p in result.items():
+            if method != "future_oracle":
+                np.testing.assert_allclose(p[:, 0], p[:, 1])
+
+
+if __name__ == "__main__":
+    unittest.main()
