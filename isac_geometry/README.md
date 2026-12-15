@@ -1,0 +1,8 @@
+# Stage 2: geometry-based hypothesis tests
+Run python -m pip install -r requirements.txt and python run.py in this directory. H1–H4 CSV and PNG outputs are generated locally. Finite-state expectations are enumerated, not Monte Carlo estimates.
+
+BS (0,0), users (100,±20) m, jammer x∈{65,95}, y∈{−12,12} m. Reference JNR 3 or 12 at 40 m, exponent 2.5, normalized unit noise and ZF gains. Total power 10. Binary coordinate retention (1+rho)/2, power correlation .25. Passive power and DOA are quantized Gaussian surrogates. Active range/angle standard deviations are 8 m / .08 rad times sqrt(scale/s) times sqrt(1+BS JNR). Conditional independence and zero passive acquisition cost are assumptions. Active power deducted from frame 1; frame 2 full budget. No calibrated radar model, waveform simulation, QoS or rolling multi-frame experiment.
+
+Results: H1 at 4 m equal error mean regret x=.00225069, y=.00154609. H2 at scale=.1, rho=1, s=.5: range MSE 58.9846, regret .0787703; angle MSE 153.3431, regret .0536708. At scale=1 and 10 range better on both metrics. H3 angle gain at rho=0,.25,.5,.75,1 (scale=.1): 0,.002882,.013231,.036114,.065697. H4 scale=.1 rho=1: myopic 2.435088, fixed 2.431593, exact grid Bayesian 2.464720 (angle s=.3), original proxy 2.425562 (angle s=.9). Scale=1: exact s=0, proxy s=2.4 total 2.264013. Scale=10 both s=0. Rates in bit/s/Hz per frame; totals sum two equal frames.
+
+Negative finding: fixed-curvature variance proxy overestimates sensing value. Four of eight states have boundary water-filling solutions. Large uncertainty and varying curvature also violate local approximation. Next test active-set-aware or coarse action-codebook Bayesian value against exact grid before waveform-level work. No demonstrated physical ISAC gain yet.
