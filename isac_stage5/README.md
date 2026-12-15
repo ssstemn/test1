@@ -58,3 +58,8 @@ EXP24/EXP25b 的复现命令、方案选择、压力测试及独立确认结果�
 ## 冷启动与闭环
 
 EXP25c 与 EXP25d 的当前实施规则、复现步骤和结果见 [STARTUP_VALIDATION.md](../docs/research/STARTUP_VALIDATION.md)。逐阶段结果在 results/startup/。
+
+
+## 6 dB 强传播波动
+
+EXP25e 对比重新校准与固定需求动作，并用独立首帧状态抽样查验无历史风险。见 [SHADOW_VALIDATION.md](../docs/research/SHADOW_VALIDATION.md)。输出在 results/strong_shadow/。

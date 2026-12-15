@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from exp23a import C, DF, M, N, NR, Waveform, cn, steering
+from exp23a import C, DF, M, N, NR, Waveform, cn, steering, track
 from continuous_observations import FIELDS, IDX, features
 from exp24_25b import DEMAND, policy_outputs
 from exp25a import laws
@@ -36,6 +36,16 @@ def enumerate_lp(utility, risk, budget):
 
 
 class SignalTests(unittest.TestCase):
+    def test_passive_only_replay_preserves_observed_power_and_direction(self):
+        wave = Waveform("per_tone_qpsk")
+        def capture(method):
+            return list(track(wave, 91257, "moving", 2, methods=(method,), null_every=0))
+        active, passive = capture("projection"), capture("passive")
+        for full, energy in zip(active, passive):
+            self.assertEqual(full["passive_power"], energy["passive_power"])
+            self.assertEqual(full["passive_doa"], energy["passive_doa"])
+            self.assertTrue(np.isnan(energy["score"]))
+
     def test_projection_dof_tracks_the_number_of_transmitted_streams(self):
         for power, rank in (([1., 0.], 1), ([.35, .65], 2), ([0., 1.], 1)):
             wave = Waveform("per_tone_qpsk", power)

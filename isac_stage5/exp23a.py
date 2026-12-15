@@ -184,7 +184,7 @@ def states(seed, motion, frames):
 
 def track(wave, seed, motion, frames, calibration=False, *, methods=METHODS, clutter_drift=0., null_every=3,
           waveform_for_frame=None):
-    if waveform_for_frame is not None and tuple(methods) != ("projection",):
+    if waveform_for_frame is not None and tuple(methods) not in (("projection",), ("passive",)):
         raise ValueError("Varying illumination requires the reference-free projection receiver")
     rng = np.random.default_rng(seed + 70000)
     clutter = wave.clutter()
@@ -206,8 +206,15 @@ def track(wave, seed, motion, frames, calibration=False, *, methods=METHODS, clu
         observed = base + echo + actual_clutter
         projected = wave.transform(observed, "projection")
         p, pa = wave.passive(projected)
+        context = dict(motion=motion, seed=seed, frame=frame, x_m=pos[0], y_m=pos[1],
+                       range_m=r, angle_deg=a, radial_mps=v, jammer_jnr=jbs, rcs_m2=rcs,
+                       passive_power=p, passive_doa=pa)
         yields = []
         for method in methods:
+            if method == "passive":
+                yields.append(dict(context, method=method, estimated_range_m=np.nan,
+                                   estimated_angle_deg=np.nan, score=np.nan, null_score=np.nan))
+                continue
             start = perf_counter()
             if method == "projection":
                 y = projected
@@ -226,9 +233,7 @@ def track(wave, seed, motion, frames, calibration=False, *, methods=METHODS, clu
                     wave.transform(base + (actual_clutter - clutter) - reference_error, method))
                 _, null, _ = wave.estimate(null_y, method)
             retain = np.linalg.norm(wave.transform(raw, method)) ** 2 / np.linalg.norm(raw) ** 2
-            yields.append(dict(motion=motion, seed=seed, frame=frame, method=method,
-                               x_m=pos[0], y_m=pos[1], range_m=r, angle_deg=a, radial_mps=v,
-                               jammer_jnr=jbs, rcs_m2=rcs, passive_power=p, passive_doa=pa,
+            yields.append(dict(context, method=method,
                                estimated_range_m=par[0], estimated_angle_deg=par[1],
                                estimated_radial_mps=par[2], score=score, null_score=null,
                                power_with_subtraction=power, doa_with_subtraction=doa,

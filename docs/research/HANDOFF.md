@@ -26,3 +26,8 @@ EXP24 与 EXP25b 已实现并独立确认。当前交付目标是 [IMPLEMENTATIO
 ## 第三轮验收更新
 
 当前实施基线见 [STARTUP_VALIDATION.md](STARTUP_VALIDATION.md)。冷启动与实际每帧发射功率影响回波的信号级闭环已运行。保留门控投影用于后续比较，默认稳态使用纯被动。目标业务、传播包络或前几帧风险要求变化时，需要单独重做校准和验收。
+
+
+## 第四轮验收更新
+
+6 dB 强传播波动验证见 [SHADOW_VALIDATION.md](SHADOW_VALIDATION.md)。如果继续提高 6 dB 服务能力，优先验证第 2、3 帧的尾部风险与候选动作。前一轮验证过的 3 dB 实施不依赖此扩展。
