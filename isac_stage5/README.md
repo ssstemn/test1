@@ -73,3 +73,8 @@ EXP25f 复核 EXP25e 的冻结策略，并比较仅修改第 2 帧的需求优�
 ## 6 dB 稳态吞吐
 
 EXP25g 单独改变稳态内部校准上限，在独立完整闭环上验证每用户 10% 服务预算下的吞吐。详见 [STEADY_BUDGET_VALIDATION.md](../docs/research/STEADY_BUDGET_VALIDATION.md)。结果在 results/steady_budget/。
+
+
+## 传播失配的解析复核
+
+使用 python isac_stage5/audit_risk_envelope.py 核对归档结果中的风险界。有关充分条件和模型范围，见 [SHADOW_RISK_ENVELOPE.md](../docs/research/SHADOW_RISK_ENVELOPE.md)。

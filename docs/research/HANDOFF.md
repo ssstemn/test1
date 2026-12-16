@@ -41,3 +41,8 @@ EXP25f 已完成冷启动独立复核。使用范围与结果见 [FRAME2_VALIDAT
 ## 第六轮验收更新
 
 EXP25g 已通过独立闭环复核。6 dB 模式的实施选择为 EXP25f 冻结的启动动作加 EXP25g 的稳态 10% 内部校准配置。见 [STEADY_BUDGET_VALIDATION.md](STEADY_BUDGET_VALIDATION.md)。继续按轮保存可交给 GPT 的独立 Markdown。
+
+
+## 研究点一风险界
+
+已连接动作门限处的概率误差、边缘需求失败率和传播失配充分界。实施比较使用同一冻结策略的吞吐与风险，并以离线可确认的环境波动为条件。见 [SHADOW_RISK_ENVELOPE.md](SHADOW_RISK_ENVELOPE.md)。
