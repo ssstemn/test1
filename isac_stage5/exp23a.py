@@ -115,9 +115,13 @@ class Waveform:
         return (.25 * steering(angle, NR)[:, None, None]
                 * self.template(distance, angle, 0.)).astype("complex64")
 
-    def estimate(self, y, method):
-        beam = np.einsum("ar,rmn->amn", self.receive.conj(), y, optimize=True)
+    def estimate(self, y, method, *, inverse_covariance=None):
         templates, norms = self.grid[method]
+        if inverse_covariance is not None:
+            y = np.einsum("rs,smn->rmn", inverse_covariance, y, optimize=True)
+            weights = np.einsum("ar,rs->as", self.receive.conj(), inverse_covariance)
+            norms = norms*np.einsum("ar,ar->a", weights, self.receive).real[:, None]
+        beam = np.einsum("ar,rmn->amn", self.receive.conj(), y, optimize=True)
         products = np.einsum("avmn,amn->avm", templates.conj(), beam)
         matched = products @ self.delay_grid.conj().T
         scores = (abs(matched) ** 2 / np.maximum(norms[:, :, None], 1e-7))
@@ -131,6 +135,8 @@ class Waveform:
             a = steering(angle, NR).astype("complex64") / np.sqrt(NR)
             basis = a[:, None, None] * t
             norm = np.vdot(basis, basis).real
+            if inverse_covariance is not None:
+                norm *= np.vdot(a, inverse_covariance @ a).real
             if norm <= 1e-7:
                 return 0., 0j
             dot = np.vdot(basis, y)
@@ -190,6 +196,15 @@ def states(seed, motion, frames):
         rcs = float(np.clip(rcs * np.exp(rng.normal(0, .12)), .04, 2.5))
 
 
+def residual_inverse(y, degrees_of_freedom, shrinkage=.15):
+    """Shrink the spatial covariance of a projected residual toward its scaled identity."""
+    flat = y.reshape(y.shape[0], -1).astype("complex128")
+    covariance = flat @ flat.conj().T/degrees_of_freedom
+    identity = np.eye(len(covariance))
+    loaded = (1-shrinkage)*covariance+shrinkage*covariance.trace().real/len(covariance)*identity
+    return np.linalg.solve(loaded, identity)
+
+
 def track(wave, seed, motion, frames, calibration=False, *, methods=METHODS, clutter_drift=0., null_every=3,
           waveform_for_frame=None):
     if waveform_for_frame is not None and tuple(methods) not in (("projection",), ("passive",)):
@@ -224,23 +239,27 @@ def track(wave, seed, motion, frames, calibration=False, *, methods=METHODS, clu
                                    estimated_angle_deg=np.nan, score=np.nan, null_score=np.nan))
                 continue
             start = perf_counter()
-            if method == "projection":
+            weighted = method == "whitened_projection"
+            domain = "projection" if weighted else method
+            if domain == "projection":
                 y = projected
             elif method == "reference":
                 y = wave.transform(base + echo + (actual_clutter - clutter) - reference_error, method)
             else:
                 y = base + echo
-            par, score, coefficient = wave.estimate(y, method)
+            inverse = residual_inverse(y, wave.df) if weighted else None
+            par, score, coefficient = wave.estimate(y, domain, inverse_covariance=inverse)
             reconstructed = (coefficient * steering(par[1], NR)[:, None, None]
                              / np.sqrt(NR) * wave.template(*par))
             power, doa = wave.passive(projected, reconstructed)
             processing_ms = 1e3 * (perf_counter() - start)
             null = np.nan
             if calibration or (null_every and frame % null_every == 0):
-                null_y = wave.transform(base, method) if method != "reference" else (
-                    wave.transform(base + (actual_clutter - clutter) - reference_error, method))
-                _, null, _ = wave.estimate(null_y, method)
-            retain = np.linalg.norm(wave.transform(raw, method)) ** 2 / np.linalg.norm(raw) ** 2
+                null_y = wave.transform(base, domain) if method != "reference" else (
+                    wave.transform(base + (actual_clutter - clutter) - reference_error, domain))
+                inverse = residual_inverse(null_y, wave.df) if weighted else None
+                _, null, _ = wave.estimate(null_y, domain, inverse_covariance=inverse)
+            retain = np.linalg.norm(wave.transform(raw, domain)) ** 2 / np.linalg.norm(raw) ** 2
             yields.append(dict(context, method=method,
                                estimated_range_m=par[0], estimated_angle_deg=par[1],
                                estimated_radial_mps=par[2], score=score, null_score=null,

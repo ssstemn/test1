@@ -1,0 +1,3 @@
+method,null_frames,inactive_frames,echo_threshold,activity_threshold
+projection,432,133,63.51036229342404,0.011039755377634325
+whitened_projection,432,133,10.740240450798883,0.010050771707970863
