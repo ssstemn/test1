@@ -46,14 +46,8 @@ def optimize(metrics, prior, state_transition, observations):
     return policy, fitted, tested, tested_points
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--observations", type=Path, default=Path(__file__).parent/
-                        "results"/"stage4_regression"/"observations.npz")
-    args = parser.parse_args()
-    with np.load(args.observations, allow_pickle=False) as archive:
-        observations = (archive["1.0_0.0_0"], archive["1.0_0.0_1"])
-
+def small_beam_codebook():
+    """ZF and a small angle in the two-user desired gain and leakage trade-off."""
     angles = np.array([geometry(user)[1] for user in UE])
     channel = steering(angles, NT).conj()
     channel /= np.linalg.norm(channel, axis=1, keepdims=True)
@@ -64,31 +58,43 @@ def main():
     aligned_other = other*(overlap/rho)
     null_beams = (matched-rho*aligned_other)/np.sqrt(1-rho**2)
     mrt = effective_gains()/(1-rho**2)
+    alpha = np.arcsin(rho)
+    codebook = []
+    for angle in product((0., alpha/8), repeat=2):
+        offsets = np.asarray(angle)
+        beams = null_beams*np.cos(offsets)+aligned_other*np.sin(offsets)
+        np.testing.assert_allclose(np.linalg.norm(beams, axis=0), 1.)
+        response = mrt[:, None]*abs(channel @ beams)**2
+        direct = np.diag(response)
+        leakage = response[np.arange(2), [1, 0]]
+        np.testing.assert_allclose(direct, mrt*np.cos(alpha-offsets)**2)
+        np.testing.assert_allclose(leakage, mrt*np.sin(offsets[::-1])**2, atol=1e-12)
+        codebook.append((beams, direct, leakage))
+    return rho, mrt, codebook
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--observations", type=Path, default=Path(__file__).parent/
+                        "results"/"stage4_regression"/"observations.npz")
+    args = parser.parse_args()
+    with np.load(args.observations, allow_pickle=False) as archive:
+        observations = (archive["1.0_0.0_0"], archive["1.0_0.0_1"])
+
+    rho, mrt, codebook = small_beam_codebook()
     print(f"rho={rho:.9f}, MRT vs ZF gain={-10*np.log10(1-rho**2):.6f} dB, "
           f"capacity increment cap={-np.log2(1-rho**2):.8f} bit/s/Hz/user")
 
     positions, jnr, interference, prior = frozen_model()
     split = np.linspace(0, 1, 81)
     powers = np.column_stack((split, 1-split))
-    alpha = np.arcsin(rho)
-    zf, tilt = 0., alpha/8
-    metrics = {}
-    for name, angle_pairs in (("zf", [(zf, zf)]),
-                              ("beam_bank", list(product((zf, tilt), repeat=2)))):
-        blocks = []
-        for angle in angle_pairs:
-            angles_from_zf = np.asarray(angle)
-            beams = null_beams*np.cos(angles_from_zf)+aligned_other*np.sin(angles_from_zf)
-            np.testing.assert_allclose(np.linalg.norm(beams, axis=0), 1.)
-            response = mrt[:, None]*abs(channel @ beams)**2
-            self_gain = np.diag(response)
-            leakage = response[np.arange(2), [1, 0]]
-            np.testing.assert_allclose(self_gain, mrt*np.cos(alpha-angles_from_zf)**2)
-            np.testing.assert_allclose(leakage, mrt*np.sin(angles_from_zf[::-1])**2, atol=1e-12)
-            caps = np.log2(1 + self_gain*powers[:, None, :] /
-                           (1+interference+leakage*powers[:, None, ::-1]))
-            blocks.append(breakpoint_metrics(caps, DEMAND))
-        metrics[name] = np.concatenate(blocks, axis=2)
+    tilt = np.arcsin(rho)/8
+    tables = []
+    for _, self_gain, leakage in codebook:
+        caps = np.log2(1 + self_gain*powers[:, None, :] /
+                       (1+interference+leakage*powers[:, None, ::-1]))
+        tables.append(breakpoint_metrics(caps, DEMAND))
+    metrics = {"zf": tables[0], "beam_bank": np.concatenate(tables, axis=2)}
 
     # Upper endpoints of each split cell, simultaneously, cover continuous power.
     edges = np.linspace(0, 1, 161)

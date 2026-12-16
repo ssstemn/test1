@@ -44,12 +44,18 @@ def position(distance, deg):
 
 
 class Waveform:
-    def __init__(self, name, power=None):
+    def __init__(self, name, power=None, *, precoder=None, passive_only=False):
         rng = np.random.default_rng(20261215)
-        user_angles = np.array([geometry(p)[1] for p in UE])
-        h = steering(user_angles, NT).conj()
-        v = np.linalg.pinv(h)
-        v /= np.linalg.norm(v, axis=0)
+        if precoder is None:
+            user_angles = np.array([geometry(p)[1] for p in UE])
+            h = steering(user_angles, NT).conj()
+            v = np.linalg.pinv(h)
+            v /= np.linalg.norm(v, axis=0)
+        else:
+            v = np.asarray(precoder)
+            if (v.shape != (NT, 2) or not np.all(np.isfinite(v))
+                    or not np.allclose(np.linalg.norm(v, axis=0), 1.)):
+                raise ValueError("Expected a unit-norm precoder for each user")
         if name == "repeated_training":
             a = rng.standard_normal((N, 3), dtype=np.float32)
             b = rng.standard_normal((N, 3), dtype=np.float32)
@@ -75,6 +81,8 @@ class Waveform:
         self.q = vh[:, :rank].conj().swapaxes(-1, -2)
         self.df = M * (N-rank)
         self.receive = (steering(ANGLES, NR) / np.sqrt(NR)).astype("complex64")
+        if passive_only:
+            return
         self.transmit_grid = np.einsum("at,mtn->amn", steering(ANGLES, NT).conj(), self.x)
         self.delay_grid = np.exp(-4j * np.pi * RANGES[:, None] * F / C).astype("complex64")
         phase_grid = np.exp(4j * np.pi * VELOCITIES[:, None] * SLOW / LAM)

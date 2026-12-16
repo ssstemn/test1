@@ -92,14 +92,15 @@ def effective_gains():
     return PT/NOISE*(LAM/(4*np.pi))**2*np.abs(np.diag(channel@precoder))**2/np.linalg.norm(UE, axis=1)**3
 
 
-def probability_tables(predictions):
+def probability_tables(predictions, self_gain=None, leakage=0.):
     """Convert samples to decoding probabilities for each power and code rate."""
     samples = predictions.reshape(-1, predictions.shape[-2], 2)
     required = np.expm1(RATES[1:]*np.log(2))
     limit = np.empty((len(P1), len(RATES), 2))
     limit[:, 0, :] = np.inf
-    scale = POWERS * effective_gains()
-    limit[:, 1:, :] = scale[:, None, :] / required[None, :, None] - 1
+    direct = POWERS * (effective_gains() if self_gain is None else self_gain)
+    cross = POWERS[:, ::-1] * leakage
+    limit[:, 1:, :] = direct[:, None, :] / required[None, :, None] - 1 - cross[:, None, :]
     probs = np.empty((len(samples), len(P1), len(RATES), 2))
     for first in range(0, len(samples), 80):
         chunk = samples[first:first+80]
@@ -108,9 +109,9 @@ def probability_tables(predictions):
     return probs
 
 
-def candidate_actions(predict, price_pairs=PRICE_PAIRS):
+def candidate_actions(predict, price_pairs=PRICE_PAIRS, *, self_gain=None, leakage=0.):
     """Return the chosen power index and code rate for each risk-price candidate."""
-    p_success = probability_tables(predict)
+    p_success = probability_tables(predict, self_gain, leakage)
     utility = p_success*RATES[None, None, :, None]
     positive_service = RATES >= DEMAND
     benefit = p_success*positive_service[None, None, :, None]

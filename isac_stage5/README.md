@@ -100,3 +100,7 @@ EXP25g 单独改变稳态内部校准上限，在独立完整闭环上验证每�
 ## 研究点二归档复核
 
 运行 `python isac_stage5/audit_point2_evidence.py` 汇总有限状态可行性、功率网格敏感性及 EXP25g 轨迹证据。见 [POINT2_PAPER_DRAFT.md](../docs/research/POINT2_PAPER_DRAFT.md)。
+
+## EXP25h 可变波束闭环初验
+
+运行 `python isac_stage5/exp25h_beam_pilot.py`。默认用匹配 6 dB 的 300 条新配对轨迹，结果在 `results/beam_pilot/`。见 [BEAM_PILOT_VALIDATION.md](../docs/research/BEAM_PILOT_VALIDATION.md)。
