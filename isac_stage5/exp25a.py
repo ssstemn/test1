@@ -20,8 +20,14 @@ def actions(stage4, splits, demand):
     p = np.linspace(0, 1, splits)
     powers = np.column_stack((p, 1-p))
     caps = np.log2(1 + powers[:, None, :] * stage4.G / (1+stage4.I))
+    assert np.all(powers >= 0) and np.allclose(powers.sum(axis=1), 1, atol=1e-12, rtol=0)
+    return breakpoint_metrics(caps, demand)
+
+
+def breakpoint_metrics(capacities, demand):
+    """Build the action tables from rows of per-state capacity breakpoints."""
     rows = []
-    for power, cap in zip(powers, caps):
+    for cap in capacities:
         rate1, rate2 = [np.unique(np.r_[0., demand, cap[:, k]]) for k in range(2)]
         r1, r2 = np.meshgrid(rate1, rate2, indexing="ij")
         rates = np.column_stack((r1.ravel(), r2.ravel()))
@@ -33,7 +39,6 @@ def actions(stage4, splits, demand):
                             failed.any(axis=2), scheduled[..., 0], scheduled[..., 1],
                             scheduled[..., 0] & ~success[..., 0],
                             scheduled[..., 1] & ~success[..., 1]), axis=-1)
-        assert np.all(power >= 0) and abs(power.sum() - 1) <= 1e-12
         rows.append(metrics)
     result = np.concatenate(rows, axis=0).transpose(2, 1, 0)
     assert np.all(result[1:4, :, 0] == 1) and np.all(result[0, :, 0] == 0)

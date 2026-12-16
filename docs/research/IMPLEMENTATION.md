@@ -1,5 +1,8 @@
 # 方案 A · 连续轨迹验证与实施决策
 
+当前实施和波束核验见 [BEAM_FEASIBILITY.md](BEAM_FEASIBILITY.md)。以下正文保留早期筛选与独立确认的记录。
+
+
 > 当前实施规则及冷启动闭环复核见 [STARTUP_VALIDATION.md](STARTUP_VALIDATION.md)。以下保留上一轮的筛查与确认。
 
 ## 实施选择
