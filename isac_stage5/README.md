@@ -68,3 +68,8 @@ EXP25e 对比重新校准与固定需求动作，并用独立首帧状态抽样�
 ## 6 dB 冷启动大样本复核
 
 EXP25f 复核 EXP25e 的冻结策略，并比较仅修改第 2 帧的需求优先动作。详见 [FRAME2_VALIDATION.md](../docs/research/FRAME2_VALIDATION.md)。结果在 results/frame2/。
+
+
+## 6 dB 稳态吞吐
+
+EXP25g 单独改变稳态内部校准上限，在独立完整闭环上验证每用户 10% 服务预算下的吞吐。详见 [STEADY_BUDGET_VALIDATION.md](../docs/research/STEADY_BUDGET_VALIDATION.md)。结果在 results/steady_budget/。

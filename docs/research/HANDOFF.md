@@ -36,3 +36,8 @@ EXP24 与 EXP25b 已实现并独立确认。当前交付目标是 [IMPLEMENTATIO
 ## 第五轮验收更新
 
 EXP25f 已完成冷启动独立复核。使用范围与结果见 [FRAME2_VALIDATION.md](FRAME2_VALIDATION.md)。后续每轮实际研究结束，都为 idea1 生成一份可直接交给 GPT 的独立 Markdown 交接文档，包含冻结提交、已验证与未验证结论、可信结果、复现命令和下一项优先验证。
+
+
+## 第六轮验收更新
+
+EXP25g 已通过独立闭环复核。6 dB 模式的实施选择为 EXP25f 冻结的启动动作加 EXP25g 的稳态 10% 内部校准配置。见 [STEADY_BUDGET_VALIDATION.md](STEADY_BUDGET_VALIDATION.md)。继续按轮保存可交给 GPT 的独立 Markdown。

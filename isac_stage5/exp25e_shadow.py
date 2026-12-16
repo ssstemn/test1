@@ -26,7 +26,9 @@ def anchor_cases(target):
 
 
 class CalibratedReceiver:
-    def __init__(self, train, train_target, cal, cal_target, include_anchor=True):
+    def __init__(self, train, train_target, cal, cal_target, include_anchor=True, *, steady_cal_limit=CAL_LIMIT):
+        if not 0 < steady_cal_limit <= BUDGET:
+            raise ValueError("The steady calibration limit must fit the service budget")
         self.short = ShortHistoryForecaster(train, train_target)
         self.steady = Forecaster(train, train_target)
         self.include_anchor = include_anchor
@@ -45,7 +47,8 @@ class CalibratedReceiver:
             constraints = upper.T[:, None, :]
             utility = measured[None, :, 0]
             minimum = solve(np.zeros_like(utility), constraints, [0., 0.])
-            policy = solve(utility, constraints, [CAL_LIMIT, CAL_LIMIT])
+            limit = steady_cal_limit if h == 3 else CAL_LIMIT
+            policy = solve(utility, constraints, [limit, limit])
             self.policies[h] = policy
             calibrated_risk = policy.weights @ upper[policy.maps[:, 0]]
             self.records.append(dict(history_frames=h, calibration_tracks=len(cal),
