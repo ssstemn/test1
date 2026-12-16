@@ -91,3 +91,8 @@ EXP25g 单独改变稳态内部校准上限，在独立完整闭环上验证每�
 ## 计入干扰活动概率的复核
 
 运行 python isac_stage5/audit_activity_risk.py，利用 EXP25f、EXP25g 归档复算不同窗口的充分区间。见 [ACTIVITY_RISK_BOUND.md](../docs/research/ACTIVITY_RISK_BOUND.md)。
+
+
+## 研究点一正文复核
+
+运行 python isac_stage5/audit_threshold_evidence.py，复算同一动作在两种传播标签下的用户帧失败差及分组结果。正文草稿见 [POINT1_PAPER_DRAFT.md](../docs/research/POINT1_PAPER_DRAFT.md)。
