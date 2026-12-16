@@ -46,3 +46,7 @@ EXP25g 已通过独立闭环复核。6 dB 模式的实施选择为 EXP25f 冻结
 ## 研究点一风险界
 
 已连接动作门限处的概率误差、边缘需求失败率和传播失配充分界。实施比较使用同一冻结策略的吞吐与风险，并以离线可确认的环境波动为条件。见 [SHADOW_RISK_ENVELOPE.md](SHADOW_RISK_ENVELOPE.md)。
+
+## 研究点一 · 风险与吞吐联合判据
+
+在已有归档上完成联合充分区间和吞吐增益下界的核对。本轮的独立 GPT 交接见 [ISAC_GPT_Research_Handoff_PolicySelection.md](ISAC_GPT_Research_Handoff_PolicySelection.md)。

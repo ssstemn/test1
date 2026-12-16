@@ -78,3 +78,7 @@ EXP25g 单独改变稳态内部校准上限，在独立完整闭环上验证每�
 ## 传播失配的解析复核
 
 使用 python isac_stage5/audit_risk_envelope.py 核对归档结果中的风险界。有关充分条件和模型范围，见 [SHADOW_RISK_ENVELOPE.md](../docs/research/SHADOW_RISK_ENVELOPE.md)。
+
+## 风险与吞吐联合判据
+
+复用 EXP25g 的闭环与配对 CSV，比对两种 6 dB 冻结配置在同一服务预算下的稳态与全轨迹有效吞吐。见 [POLICY_SELECTION_BOUND.md](../docs/research/POLICY_SELECTION_BOUND.md)。
