@@ -86,3 +86,8 @@ EXP25g 单独改变稳态内部校准上限，在独立完整闭环上验证每�
 ## 宽传播范围的策略混合
 
 运行 python isac_stage5/audit_policy_mix.py，使用已有 EXP25g CSV 复算 5.5–6.5 dB 下的混合风险与吞吐。详见 [POLICY_MIX_BOUND.md](../docs/research/POLICY_MIX_BOUND.md)。
+
+
+## 计入干扰活动概率的复核
+
+运行 python isac_stage5/audit_activity_risk.py，利用 EXP25f、EXP25g 归档复算不同窗口的充分区间。见 [ACTIVITY_RISK_BOUND.md](../docs/research/ACTIVITY_RISK_BOUND.md)。
