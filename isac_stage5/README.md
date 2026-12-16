@@ -96,3 +96,7 @@ EXP25g 单独改变稳态内部校准上限，在独立完整闭环上验证每�
 ## 研究点一正文复核
 
 运行 python isac_stage5/audit_threshold_evidence.py，复算同一动作在两种传播标签下的用户帧失败差及分组结果。正文草稿见 [POINT1_PAPER_DRAFT.md](../docs/research/POINT1_PAPER_DRAFT.md)。
+
+## 研究点二归档复核
+
+运行 `python isac_stage5/audit_point2_evidence.py` 汇总有限状态可行性、功率网格敏感性及 EXP25g 轨迹证据。见 [POINT2_PAPER_DRAFT.md](../docs/research/POINT2_PAPER_DRAFT.md)。
