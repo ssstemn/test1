@@ -50,3 +50,7 @@ EXP25g 已通过独立闭环复核。6 dB 模式的实施选择为 EXP25f 冻结
 ## 研究点一 · 风险与吞吐联合判据
 
 在已有归档上完成联合充分区间和吞吐增益下界的核对。本轮的独立 GPT 交接见 [ISAC_GPT_Research_Handoff_PolicySelection.md](ISAC_GPT_Research_Handoff_PolicySelection.md)。
+
+## 研究点一 · 轨迹级配置选择
+
+已用保存的 EXP25g 区间与解析式复核 5.5–6.5 dB 条件下的策略混合。关键依据和复现方式见 [POLICY_MIX_BOUND.md](POLICY_MIX_BOUND.md)。下一轮交接继续区分已运行的闭环样本和仅通过解析得到的扩展区间。

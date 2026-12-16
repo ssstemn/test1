@@ -82,3 +82,7 @@ EXP25g 单独改变稳态内部校准上限，在独立完整闭环上验证每�
 ## 风险与吞吐联合判据
 
 复用 EXP25g 的闭环与配对 CSV，比对两种 6 dB 冻结配置在同一服务预算下的稳态与全轨迹有效吞吐。见 [POLICY_SELECTION_BOUND.md](../docs/research/POLICY_SELECTION_BOUND.md)。
+
+## 宽传播范围的策略混合
+
+运行 python isac_stage5/audit_policy_mix.py，使用已有 EXP25g CSV 复算 5.5–6.5 dB 下的混合风险与吞吐。详见 [POLICY_MIX_BOUND.md](../docs/research/POLICY_MIX_BOUND.md)。
