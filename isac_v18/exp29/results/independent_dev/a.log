@@ -1,0 +1,133 @@
+configured T2 4 rank 3 DF 976 mean total symbol power 0.99518675
+                                        check        value    tolerance  passed
+                             XU relative norm 1.693499e-07 1.000000e-05    True
+                             UHU identity max 5.960464e-07 1.000000e-05    True
+               static clutter retained energy 3.061838e-14 1.000000e-10    True
+             zero radial echo retained energy 2.677713e-14 1.000000e-10    True
+      noiseless fixed angle range [80, 0, 10] 0.000000e+00 2.000000e-01    True
+   noiseless fixed angle velocity [80, 0, 10] 0.000000e+00 2.000000e-01    True
+   noiseless fixed angle range [82, 1.4, 8.7] 3.125000e-02 2.000000e-01    True
+noiseless fixed angle velocity [82, 1.4, 8.7] 2.812500e-02 2.000000e-01    True
+              scalar search position max diff 0.000000e+00 1.000000e-08    True
+              scalar score relative deviation 1.193129e-08 1.000000e-05    True
+             scalar coefficient relative diff 2.467807e-08 1.000000e-05    True
+A seed 736607496
+A seed 1278047348
+A seed 237772290
+A seed 251898524
+A seed 1312748329
+A seed 163443766
+A seed 358751569
+A seed 1602084165
+A seed 977973598
+A seed 422288372
+A seed 64542776
+A seed 852921513
+A seed 687581787
+A seed 528579862
+A seed 70830343
+A seed 1748244643
+A seed 1527902590
+A seed 759792491
+A seed 1685712340
+A seed 527170200
+A seed 504766206
+A seed 1461638056
+A seed 870799539
+A seed 339859292
+A seed 635350569
+A seed 1237882635
+A seed 812971072
+A seed 1522485186
+A seed 1742528778
+A seed 24830632
+A seed 101595591
+A seed 1737306025
+A seed 1692636659
+A seed 199653651
+A seed 527458925
+A seed 381890035
+A seed 592509624
+A seed 1659574402
+A seed 1372262695
+A seed 1286138824
+A seed 1158182208
+A seed 462127007
+A seed 180577252
+A seed 420428737
+A seed 1592899510
+A seed 1623810789
+A seed 236159705
+A seed 609626830
+A seed 552477639
+A seed 1576207782
+A seed 777290955
+A seed 331725112
+A seed 1075043168
+A seed 1434882164
+A seed 291265039
+A seed 358619427
+A seed 1263399149
+A seed 1297446601
+A seed 444157594
+A seed 345065051
+A seed 551773481
+A seed 421836299
+A seed 326812955
+A seed 1438128072
+A seed 186716419
+A seed 1062926991
+A seed 1377174414
+A seed 1354274691
+A seed 1030557697
+A seed 771636001
+A seed 47770910
+A seed 762897972
+A seed 757869712
+A seed 1021866816
+A seed 16682064
+A seed 415150611
+A seed 48536473
+A seed 636110136
+A seed 340066611
+A seed 1227780395
+A seed 1551646497
+A seed 95267905
+A seed 1028226584
+A seed 1233769857
+A seed 1787321206
+A seed 76347932
+A seed 130631175
+A seed 486136201
+A seed 1584667117
+A seed 1606274523
+A seed 100604133
+A seed 1089623039
+A seed 459348241
+A seed 538392224
+A seed 1149468321
+A seed 855990195
+A seed 1360957636
+A seed 275406952
+A seed 1131636025
+A seed 1765383519
+A seed 285025870
+A seed 1390370731
+A seed 199814487
+A seed 99574449
+A seed 326011438
+A seed 41434490
+A seed 506561164
+A seed 1374432205
+A seed 192288084
+A seed 488275548
+A seed 335773326
+A seed 224781349
+A seed 1234354259
+A seed 1633200039
+A seed 708186081
+A seed 148671439
+A seed 998759489
+A seed 1492995484
+A seed 477861569
+A seed 816709289

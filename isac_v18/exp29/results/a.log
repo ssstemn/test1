@@ -1,0 +1,49 @@
+configured T2 4 rank 3 DF 976 mean total symbol power 0.99518675
+                                        check        value    tolerance  passed
+                             XU relative norm 1.693499e-07 1.000000e-05    True
+                             UHU identity max 5.960464e-07 1.000000e-05    True
+               static clutter retained energy 3.061838e-14 1.000000e-10    True
+             zero radial echo retained energy 2.677713e-14 1.000000e-10    True
+      noiseless fixed angle range [80, 0, 10] 0.000000e+00 2.000000e-01    True
+   noiseless fixed angle velocity [80, 0, 10] 0.000000e+00 2.000000e-01    True
+   noiseless fixed angle range [82, 1.4, 8.7] 3.125000e-02 2.000000e-01    True
+noiseless fixed angle velocity [82, 1.4, 8.7] 2.812500e-02 2.000000e-01    True
+              scalar search position max diff 0.000000e+00 1.000000e-08    True
+              scalar score relative deviation 1.193129e-08 1.000000e-05    True
+             scalar coefficient relative diff 2.467807e-08 1.000000e-05    True
+A seed 466000
+A seed 466001
+A seed 466002
+A seed 466003
+A seed 466004
+A seed 466005
+A seed 466006
+A seed 466007
+A seed 466008
+A seed 466009
+A seed 466010
+A seed 466011
+A seed 466100
+A seed 466101
+A seed 466102
+A seed 466103
+A seed 466104
+A seed 466105
+A seed 466106
+A seed 466107
+A seed 466108
+A seed 466109
+A seed 466110
+A seed 466111
+A seed 466200
+A seed 466201
+A seed 466202
+A seed 466203
+A seed 466204
+A seed 466205
+A seed 466206
+A seed 466207
+A seed 466208
+A seed 466209
+A seed 466210
+A seed 466211

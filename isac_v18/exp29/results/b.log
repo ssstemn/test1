@@ -1,0 +1,25 @@
+configured T2 4 rank 3 DF 976 mean total symbol power 0.99518675
+B P 6
+B P 12
+B P 18
+B P 24
+B P 30
+B P 36
+B P_f 6
+B P_f 12
+B P_f 18
+B P_f 24
+B P_f 30
+B P_f 36
+B P_T_equal_energy 6
+B P_T_equal_energy 12
+B P_T_equal_energy 18
+B P_T_equal_energy 24
+B P_T_equal_energy 30
+B P_T_equal_energy 36
+B P_T_equal_power 6
+B P_T_equal_power 12
+B P_T_equal_power 18
+B P_T_equal_power 24
+B P_T_equal_power 30
+B P_T_equal_power 36

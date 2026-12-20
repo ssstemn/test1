@@ -1,0 +1,12 @@
+check,value,tolerance,passed
+XU relative norm,1.6934987456806994e-07,1e-05,True
+UHU identity max,5.960464477539062e-07,1e-05,True
+static clutter retained energy,3.061837700525559e-14,1e-10,True
+zero radial echo retained energy,2.6777131168403482e-14,1e-10,True
+"noiseless fixed angle range [80, 0, 10]",0.0,0.2,True
+"noiseless fixed angle velocity [80, 0, 10]",0.0,0.2,True
+"noiseless fixed angle range [82, 1.4, 8.7]",0.03125,0.2,True
+"noiseless fixed angle velocity [82, 1.4, 8.7]",0.02812499999999929,0.2,True
+scalar search position max diff,0.0,1e-08,True
+scalar score relative deviation,1.1931292512931659e-08,1e-05,True
+scalar coefficient relative diff,2.4678074694861607e-08,1e-05,True

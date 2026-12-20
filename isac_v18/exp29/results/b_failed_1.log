@@ -1,0 +1,17 @@
+configured T2 4 rank 3 DF 976 mean total symbol power 0.99518675
+Traceback (most recent call last):
+  File "/workspace/scratch/a2b22ee621e7/repo/isac_v18/exp29/b.py", line 86, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/a2b22ee621e7/repo/isac_v18/exp29/b.py", line 55, in main
+    checks.append(dict(config=name,symbol_power=pow_avg,projection_error=np.linalg.norm(project(X))/np.linalg.norm(X),noise_variance_before=energy(noise_sim)/(M*n),noise_variance_after=energy(project(noise_sim))/(M*(n-K))))
+                                                                                        ^^^^^^^^^^
+  File "/workspace/scratch/a2b22ee621e7/repo/isac_v18/exp29/b.py", line 23, in proj
+    def proj(y):return y-np.einsum('...mk,mnk->...mn',np.einsum('...mn,mnk->...mk',y,Q,optimize=True),Q.conj(),optimize=True)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1434, in einsum
+    operands, contraction_list = einsum_path(*operands, optimize=optimize,
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 915, in einsum_path
+    raise ValueError("Size of label '%s' for operand %d (%d) "
+ValueError: Size of label 'm' for operand 1 (8) does not match previous terms (128).

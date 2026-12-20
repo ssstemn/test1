@@ -1,0 +1,25 @@
+C T0 B 6.986732626094475
+C T0 actual 6.983562377622172
+C T0 G 6.993892144203226
+C T0 R 6.993118911638514
+C T0 C_learn 6.995181906133503
+C T0 U_current 6.998844129648421
+C T0 C 7.00017627971268
+C T0 F 7.050796374277382
+C T0 current 6.932084658119572
+C T0 none 6.973625978951884
+Traceback (most recent call last):
+  File "/workspace/scratch/a2b22ee621e7/repo/isac_v18/exp29/c.py", line 124, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/a2b22ee621e7/repo/isac_v18/exp29/c.py", line 89, in main
+    expected=float(old[(old.top==top)&(old.info==hist)&(old.method==method)].rate.iloc[0])
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/core/indexing.py", line 1191, in __getitem__
+    return self._getitem_axis(maybe_callable, axis=axis)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/core/indexing.py", line 1752, in _getitem_axis
+    self._validate_integer(key, axis)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/core/indexing.py", line 1685, in _validate_integer
+    raise IndexError("single positional indexer is out-of-bounds")
+IndexError: single positional indexer is out-of-bounds

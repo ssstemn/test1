@@ -1,0 +1,13 @@
+method,field,rows,max_abs
+old,score,576,0.0
+old,null,576,0.0
+old,range_error,576,1.4654943925052066e-14
+scalar,score,576,0.0
+scalar,null,576,0.0
+scalar,range_error,576,1.4654943925052066e-14
+rank1,score,576,0.0
+rank1,null,576,0.0
+rank1,range_error,576,1.4654943925052066e-14
+scalar_equivalence,range_est,576,0.0
+scalar_equivalence,angle_est,576,0.0
+scalar_equivalence,velocity_est,576,0.0
